@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=S6 Calc
+Comment=Retro OS 9-inspired multi-modal calculator (Basic, Scientific, Programming, Graphing, Convert, Construction)
+Exec=s6-calc
+Icon=s6-calc
+Terminal=false
+Categories=Utility;Calculator;Science;

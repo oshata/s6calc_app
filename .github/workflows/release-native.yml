@@ -1,0 +1,105 @@
+name: Build Native Rust Apps (Linux, macOS, iOS)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - Cargo.toml
+      - Cargo.lock
+      - crates/**
+      - ios/**
+      - linux/**
+      - scripts/**
+      - .github/workflows/release-native.yml
+  tags:
+    - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-core:
+    name: Core Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.95.0"
+      - run: cargo test -p s6calc-core --locked
+
+  linux:
+    name: Linux (x86_64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libwayland-dev libgtk-3-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libasound2-dev pkg-config
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.95.0"
+      - run: cargo build --release --locked -p s6calc-app --bin s6-calc
+      - name: Package Linux tarball
+        run: |
+          mkdir -p dist-linux/s6-calc-linux-x86_64
+          cp target/release/s6-calc dist-linux/s6-calc-linux-x86_64/
+          cp linux/s6-calc.desktop dist-linux/s6-calc-linux-x86_64/
+          cp icons/icon-512.png dist-linux/s6-calc-linux-x86_64/s6-calc.png
+          cp LICENSE README.md dist-linux/s6-calc-linux-x86_64/
+          tar -czf s6-calc-linux-x86_64.tar.gz -C dist-linux s6-calc-linux-x86_64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s6-calc-linux-x86_64
+          path: s6-calc-linux-x86_64.tar.gz
+
+  macos:
+    name: macOS (Apple Silicon)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.95.0"
+      - run: cargo build --release --locked -p s6calc-app --bin s6-calc
+      - run: bash scripts/bundle-macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s6-calc-macos-arm64-dmg
+          path: S6_Calc.dmg
+
+  ios:
+    name: iOS (arm64 unsigned)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.95.0"
+          targets: aarch64-apple-ios
+      - name: Build iOS staticlib & app bundle
+        env:
+          DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
+        run: |
+          cargo build --release --locked -p s6calc-app --lib --target aarch64-apple-ios
+          SDK_PATH="$(xcrun --sdk iphoneos --show-sdk-path)"
+          CLANG="$(xcrun --sdk iphoneos --find clang)"
+          mkdir -p target/ios/device/S6Calc.app
+          "$CLANG" -isysroot "$SDK_PATH" -arch arm64 -miphoneos-version-min=16.0 \
+            ios/main.c target/aarch64-apple-ios/release/libs6calc_app.a \
+            -o target/ios/device/S6Calc.app/S6Calc \
+            -framework UIKit -framework Foundation -framework Metal -framework QuartzCore \
+            -framework CoreGraphics -framework CoreText -framework CoreFoundation \
+            -framework ImageIO -framework UniformTypeIdentifiers -framework AudioToolbox \
+            -lobjc -lc++
+          cp ios/Info.plist target/ios/device/S6Calc.app/Info.plist
+          cp icons/icon-192.png target/ios/device/S6Calc.app/AppIcon60x60@2x.png
+          cp icons/icon-512.png target/ios/device/S6Calc.app/AppIcon60x60@3x.png
+          (cd target/ios/device && zip -r ../../../s6-calc-ios-arm64-unsigned.app.zip S6Calc.app)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s6-calc-ios-arm64-unsigned
+          path: s6-calc-ios-arm64-unsigned.app.zip

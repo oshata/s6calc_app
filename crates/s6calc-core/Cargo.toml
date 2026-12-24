@@ -1,0 +1,10 @@
+[package]
+name = "s6calc-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Pure-Rust calculation engines for S6 Calc (Basic, Scientific, Programming, Graphing, Convert, Construction)"
+
+[dependencies]

@@ -3,8 +3,8 @@ dist/
 build/
 build_web/
 _site/
-src-tauri/target/
-src-tauri/gen/
+target/
+dist-linux/
 *.log
 .env
 .env.*

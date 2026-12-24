@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/s6calc-core",
+    "crates/s6calc-app",
+]
+
+[workspace.package]
+version = "2.0.0"
+edition = "2021"
+license = "MIT"
+authors = ["Luke Rose"]
+repository = "https://github.com/oshata/s6calc_app"
