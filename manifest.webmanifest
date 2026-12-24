@@ -1,0 +1,31 @@
+{
+  "name": "S6 Calc",
+  "short_name": "S6 Calc",
+  "description": "Retro OS 9-inspired multi-modal calculator with Basic, Scientific, Programming, Graphing, Unit Conversion, and Construction modes.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#3355cc",
+  "theme_color": "#3355cc",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

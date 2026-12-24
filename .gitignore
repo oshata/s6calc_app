@@ -1,8 +1,10 @@
 node_modules/
 dist/
 build/
-target/
-.vite/
+build_web/
+_site/
+src-tauri/target/
+src-tauri/gen/
 *.log
 .env
 .env.*

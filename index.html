@@ -2,83 +2,312 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>S6 Calc — Premium Multi-Modal Calculator for macOS</title>
-    <meta name="description" content="S6 Calc is a gorgeous, feature-rich desktop calculator built for Apple Silicon macOS, supporting Basic, Scientific, Programming, Graphing, and Conversion modes.">
-    <meta name="keywords" content="Calculator, macOS, Apple Silicon, Graphing Calculator, Programmer Calculator, Scientific Calculator, Converter, Electron App">
-    
-    <!-- Open Graph -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>S6 Calc</title>
+    <meta name="description" content="Retro OS 9-inspired multi-modal calculator with Basic, Scientific, Programming, Graphing, Unit Conversion, and Construction modes.">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="S6 Calc — Premium Multi-Modal Calculator for macOS">
-    <meta property="og:description" content="A beautiful and powerful calculator built for Apple Silicon macOS featuring Basic, Scientific, Programming, Graphing, and Unit Conversion modes.">
+    <meta property="og:title" content="S6 Calc">
+    <meta property="og:description" content="Retro OS 9-inspired multi-modal calculator for Web (PWA) and macOS.">
     <meta property="og:image" content="./s6_calc.png">
-    
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:title" content="S6 Calc — Premium Multi-Modal Calculator for macOS">
-    <meta property="twitter:description" content="A beautiful and powerful calculator built for Apple Silicon macOS featuring Basic, Scientific, Programming, Graphing, and Unit Conversion modes.">
-    <meta property="twitter:image" content="./s6_calc.png">
-    
-    <link rel="stylesheet" href="./style.css">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23ffffff'/%3E%3Ctext y='0.72em' x='0.18em' font-size='60' font-family='monospace' font-weight='800' fill='%23000000'%3E%2B%3D%3C/text%3E%3C/svg%3E">
+    <meta name="theme-color" content="#3355cc">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="S6 Calc">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+    <script>
+        // Immediate detection to prevent blue background flicker in native shells
+        if ((typeof process !== 'undefined' && process.versions && process.versions.electron) || window.__TAURI__) {
+            const isTauri = !!window.__TAURI__;
+            document.documentElement.classList.add(isTauri ? 'tauri-env' : 'electron-env');
+            window.addEventListener('DOMContentLoaded', () => {
+                document.body.classList.add(isTauri ? 'tauri' : 'electron');
+            });
+        }
+    </script>
+    <link rel="stylesheet" href="./styles/main.css">
 </head>
 <body>
 
-    <main class="app-card">
-        <!-- Retro Calculator Window Header -->
-        <header class="app-card-header">
-            <div class="header-btn" aria-hidden="true"></div>
-            <div class="header-btn btn-min" aria-hidden="true"></div>
-            <div class="header-title">S6 Calc</div>
-            <div class="header-btn" aria-hidden="true"></div>
-        </header>
-
-        <div class="app-card-body">
-            <!-- Left Pane: Visual Preview -->
-            <section class="preview-pane">
-                <div class="device-frame">
-                    <div class="device-content">
-                        <img src="./s6_calc.png" alt="S6 Calc Desktop Interface" class="app-screenshot">
-                    </div>
-                </div>
-            </section>
-
-            <!-- Right Pane: App Information & CTA -->
-            <section class="info-pane">
-                <div class="badge">[ macOS APPLE SILICON ]</div>
-                
-                <h1 class="app-title">S6 Calc</h1>
-                
-                <div class="tech-stack">ELECTRON // HTML5 // JS // CSS</div>
-                
-                <p class="app-description">
-                    S6 Calc is a feature-rich desktop calculator featuring specialized modules for: <strong>Basic</strong>, <strong>Scientific</strong>, <strong>Programming</strong>, <strong>Graphing</strong>, and unit <strong>Conversion</strong> in a single fluid interface.
-                </p>
-                
-                <div class="action-area">
-                    <a href="./S6_Calc.dmg" class="btn-download" download>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                        Download App
-                    </a>
-                    
-                    <div class="meta-info">
-                        <span>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-                            macOS 12+
-                        </span>
-                        <span>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                            Size: ~3.1 MB
-                        </span>
-                    </div>
-                </div>
-            </section>
-        </div>
-    </main>
-
-    <div class="footer-note">
-        S6 Calc 2026
+    <div class="desktop-icon" id="desktopIcon" data-action="openApp">
+        <div class="icon-img">🖩</div>
+        <div>S6 Calc</div>
     </div>
 
+    <div class="app-wrapper" id="appWrapper">
+        <div class="calculator mode-basic" id="calcWindow">
+            <div class="title-bar" data-tauri-drag-region>
+                <div class="mac-controls">
+                    <div class="close-box" data-action="closeApp"></div>
+                    <div class="collapse-box" data-action="toggleMinimize"></div>
+                </div>
+                <div class="title-text" id="dragHandle" data-tauri-drag-region>S6 Calc</div>
+                <div class="menu-box" id="menuToggle" data-action="toggleMenu">
+                    <div class="dropdown" id="appMenu">
+                        <div data-action="setMode" data-value="basic">Basic</div>
+                        <div data-action="setMode" data-value="scientific">Scientific</div>
+                        <div data-action="setMode" data-value="programmer">Programming</div>
+                        <div data-action="setMode" data-value="graphing">Graphing</div>
+                        <div data-action="setMode" data-value="convert">Convert</div>
+                        <div data-action="setMode" data-value="construction">Construction</div>
+                        <div style="border-top: 2px solid #000;" data-action="toggleHistory">History</div>
+                        <div data-action="showAbout">About S6 Calc</div>
+                        <a class="dropdown-link web-only" href="./S6_Calc.dmg" download>Download macOS App</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="window-content" id="windowContent">
+                <div class="screen-container" id="mainScreen">
+                    <div class="prog-controls">
+                        <div class="control-group">
+                            <div class="prog-btn" id="btnCharAscii" data-action="setCharMode" data-value="ascii">ASCII</div>
+                            <div class="prog-btn" id="btnCharUnicode" data-action="setCharMode" data-value="unicode">Unicode</div>
+                            <div class="prog-btn" id="btnToggleBin" data-action="toggleBinary">Binary</div>
+                        </div>
+                        <div class="control-group">
+                            <div class="prog-btn" id="btnBase8" data-action="setBase" data-value="8">8</div>
+                            <div class="prog-btn prog-active" id="btnBase10" data-action="setBase" data-value="10">10</div>
+                            <div class="prog-btn" id="btnBase16" data-action="setBase" data-value="16">16</div>
+                        </div>
+                    </div>
+
+                    <div class="display" id="display">0</div>
+
+                    <div class="prog-divider"></div>
+
+                    <div class="sub-display-area" id="progSubArea">
+                        <div class="char-display" id="charDisplay"></div>
+                        <div class="binary-display" id="binaryDisplay" style="display: block;"></div>
+                    </div>
+                </div>
+
+                <div class="convert-display" id="convertDisplay">
+                    <div class="conv-panel">
+                        <div class="custom-select" id="convCategoryBox" data-target="convCategory">
+                            <div class="select-trigger" id="convCategoryTrigger">Length</div>
+                            <div class="select-menu" id="convCategoryMenu">
+                                <div data-value="angle">Angle</div>
+                                <div data-value="area">Area</div>
+                                <div data-value="currency">Currency</div>
+                                <div data-value="data">Data</div>
+                                <div data-value="energy">Energy</div>
+                                <div data-value="force">Force</div>
+                                <div data-value="length">Length</div>
+                                <div data-value="power">Power</div>
+                                <div data-value="pressure">Pressure</div>
+                                <div data-value="speed">Speed</div>
+                                <div data-value="temperature">Temperature</div>
+                                <div data-value="time">Time</div>
+                                <div data-value="volume">Volume</div>
+                                <div data-value="weight">Weight</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="conv-units-row" style="gap: 10px;">
+                        <div class="conv-panel" style="flex: 1;">
+                            <div class="custom-select" id="convFromBox" data-target="convFrom">
+                                <div class="select-trigger" id="convFromTrigger">...</div>
+                                <div class="select-menu" id="convFromMenu"></div>
+                            </div>
+                        </div>
+                        <button class="swap-btn-conv" data-action="swapUnits">⇅</button>
+                        <div class="conv-panel" style="flex: 1;">
+                            <div class="custom-select" id="convToBox" data-target="convTo">
+                                <div class="select-trigger" id="convToTrigger">...</div>
+                                <div class="select-menu" id="convToMenu"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="conv-panel conv-io-panel">
+                        <div class="conv-num-row">
+                            <span class="conv-label" id="convLabelFrom">IN</span>
+                            <div class="conv-num" id="convDisplayFrom">0</div>
+                        </div>
+                        <div class="conv-divider"></div>
+                        <div class="conv-num-row">
+                            <span class="conv-label" id="convLabelTo">OUT</span>
+                            <div class="conv-num output" id="convDisplayTo">0.00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="graph-display" id="graphDisplay">
+                    <div class="graph-canvas-wrapper">
+                        <canvas id="graphCanvas" width="300" height="300"></canvas>
+                        <div class="bound-group bound-tl"><span>Ymax</span><input type="number" id="gYMax" class="graph-bound" value="10"></div>
+                        <div class="bound-group bound-tr"><input type="number" id="gXMax" class="graph-bound" value="10"><span>Xmax</span></div>
+                        <div class="bound-group bound-bl"><span>Xmin</span><input type="number" id="gXMin" class="graph-bound" value="-10"></div>
+                        <div class="bound-group bound-br"><input type="number" id="gYMin" class="graph-bound" value="-10"><span>Ymin</span></div>
+                    </div>
+
+                    <div class="graph-eq-row">
+                        <input type="text" class="graph-input" id="graphEqLeft" value="y">
+                        <div class="eq-sign">=</div>
+                        <input type="text" class="graph-input" id="graphEqRight" value="sin(x)*x">
+                    </div>
+                </div>
+
+                <div class="keys keys-standard">
+                    <button class="sci-btn" data-action="append" data-value="(">(</button><button class="sci-btn" data-action="append" data-value=")">)</button><button class="sci-btn">mc</button><button class="sci-btn">m+</button><button class="sci-btn">m-</button><button class="sci-btn">mr</button>
+                    <button data-action="backspace">⌫</button><button data-action="clearAll">AC</button><button data-action="append" data-value="%">%</button><button data-action="append" data-value="/">÷</button>
+
+                    <button class="sci-btn">2nd</button><button class="sci-btn" data-action="sciFunc" data-value="x**2">x²</button><button class="sci-btn" data-action="sciFunc" data-value="x**3">x³</button><button class="sci-btn" data-action="append" data-value="**">xʸ</button><button class="sci-btn" data-action="sciFunc" data-value="Math.exp(x)">eˣ</button><button class="sci-btn" data-action="sciFunc" data-value="10**x">10ˣ</button>
+                    <button data-action="append" data-value="7">7</button><button data-action="append" data-value="8">8</button><button data-action="append" data-value="9">9</button><button data-action="append" data-value="*">×</button>
+
+                    <button class="sci-btn" data-action="sciFunc" data-value="1/x">¹/x</button><button class="sci-btn" data-action="sciFunc" data-value="Math.sqrt(x)">²√x</button><button class="sci-btn" data-action="sciFunc" data-value="Math.cbrt(x)">³√x</button><button class="sci-btn">ʸ√x</button><button class="sci-btn" data-action="sciFunc" data-value="Math.log(x)">ln</button><button class="sci-btn" data-action="sciFunc" data-value="Math.log10(x)">log₁₀</button>
+                    <button data-action="append" data-value="4">4</button><button data-action="append" data-value="5">5</button><button data-action="append" data-value="6">6</button><button data-action="append" data-value="-">-</button>
+
+                    <button class="sci-btn">x!</button><button class="sci-btn" data-action="sciFunc" data-value="Math.sin(x)">sin</button><button class="sci-btn" data-action="sciFunc" data-value="Math.cos(x)">cos</button><button class="sci-btn" data-action="sciFunc" data-value="Math.tan(x)">tan</button><button class="sci-btn" data-action="append" data-value="Math.E">e</button><button class="sci-btn" data-action="append" data-value="E">EE</button>
+                    <button data-action="append" data-value="1">1</button><button data-action="append" data-value="2">2</button><button data-action="append" data-value="3">3</button><button data-action="append" data-value="+">+</button>
+
+                    <button class="sci-btn">Rad</button><button class="sci-btn" data-action="sciFunc" data-value="Math.sinh(x)">sinh</button><button class="sci-btn" data-action="sciFunc" data-value="Math.cosh(x)">cosh</button><button class="sci-btn" data-action="sciFunc" data-value="Math.tanh(x)">tanh</button><button class="sci-btn" data-action="append" data-value="Math.PI">π</button><button class="sci-btn" data-action="append" data-value="Math.random()">Rand</button>
+                    <button data-action="toggleSign">+/-</button><button data-action="append" data-value="0">0</button><button data-action="append" data-value=".">.</button><button data-action="calculate">=</button>
+                </div>
+
+                <div class="keys keys-programmer">
+                    <button data-action="backspace">⌫</button>
+                    <button data-action="append" data-value="(">(</button>
+                    <button data-action="append" data-value=")">)</button>
+                    <button class="hex-btn" data-action="appendHex" data-value="D">D</button>
+                    <button class="hex-btn" data-action="appendHex" data-value="E">E</button>
+                    <button class="hex-btn" data-action="appendHex" data-value="F">F</button>
+                    <button data-action="clearAll">AC</button>
+
+                    <button data-action="append" data-value="&">AND</button>
+                    <button data-action="append" data-value="|">OR</button>
+                    <button data-action="append" data-value="^">XOR</button>
+                    <button class="hex-btn" data-action="appendHex" data-value="A">A</button>
+                    <button class="hex-btn" data-action="appendHex" data-value="B">B</button>
+                    <button class="hex-btn" data-action="appendHex" data-value="C">C</button>
+                    <button data-action="append" data-value="/">÷</button>
+
+                    <button data-action="progFunc" data-value="nor">NOR</button>
+                    <button data-action="append" data-value="<<">&lt;&lt;</button>
+                    <button data-action="append" data-value=">>">&gt;&gt;</button>
+                    <button data-action="appendHex" data-value="7">7</button>
+                    <button data-action="appendHex" data-value="8">8</button>
+                    <button data-action="appendHex" data-value="9">9</button>
+                    <button data-action="append" data-value="*">×</button>
+
+                    <button data-action="progFunc" data-value="not">NOT</button>
+                    <button data-action="progFunc" data-value="shl">X&lt;&lt;Y</button>
+                    <button data-action="progFunc" data-value="shr">X&gt;&gt;Y</button>
+                    <button data-action="appendHex" data-value="4">4</button>
+                    <button data-action="appendHex" data-value="5">5</button>
+                    <button data-action="appendHex" data-value="6">6</button>
+                    <button data-action="append" data-value="-">-</button>
+
+                    <button data-action="progFunc" data-value="neg">NEG</button>
+                    <button data-action="progFunc" data-value="rol">RoL</button>
+                    <button data-action="progFunc" data-value="ror">RoR</button>
+                    <button data-action="appendHex" data-value="1">1</button>
+                    <button data-action="appendHex" data-value="2">2</button>
+                    <button data-action="appendHex" data-value="3">3</button>
+                    <button data-action="append" data-value="+">+</button>
+
+                    <button data-action="append" data-value="%">mod</button>
+                    <button data-action="flipBytes" data-value="8">flip<sub>8</sub></button>
+                    <button data-action="flipBytes" data-value="16">flip<sub>16</sub></button>
+                    <button class="hex-btn" data-action="appendHex" data-value="FF">FF</button>
+                    <button data-action="appendHex" data-value="0">0</button>
+                    <button data-action="appendHex" data-value="00">00</button>
+                    <button data-action="calculateProg">=</button>
+                </div>
+
+                <div class="keys keys-convert">
+                    <button data-action="clearAll">AC</button><button data-action="backspace">⌫</button><button data-action="append" data-value="%">%</button><button data-action="append" data-value="/">÷</button>
+                    <button data-action="append" data-value="7">7</button><button data-action="append" data-value="8">8</button><button data-action="append" data-value="9">9</button><button data-action="append" data-value="*">×</button>
+                    <button data-action="append" data-value="4">4</button><button data-action="append" data-value="5">5</button><button data-action="append" data-value="6">6</button><button data-action="append" data-value="-">-</button>
+                    <button data-action="append" data-value="1">1</button><button data-action="append" data-value="2">2</button><button data-action="append" data-value="3">3</button><button data-action="append" data-value="+">+</button>
+                    <button data-action="toggleSign">+/-</button><button data-action="append" data-value="0">0</button><button data-action="append" data-value=".">.</button><button data-action="calculate">=</button>
+                </div>
+
+                <div class="keys keys-graphing">
+                    <button data-action="append" data-value="x">x</button><button data-action="append" data-value="(">(</button><button data-action="append" data-value=")">)</button><button data-action="backspace">⌫</button><button data-action="clearAll">AC</button>
+                    <button data-action="append" data-value="sin(">sin</button><button data-action="append" data-value="7">7</button><button data-action="append" data-value="8">8</button><button data-action="append" data-value="9">9</button><button data-action="append" data-value="/">÷</button>
+                    <button data-action="append" data-value="cos(">cos</button><button data-action="append" data-value="4">4</button><button data-action="append" data-value="5">5</button><button data-action="append" data-value="6">6</button><button data-action="append" data-value="*">×</button>
+                    <button data-action="append" data-value="tan(">tan</button><button data-action="append" data-value="1">1</button><button data-action="append" data-value="2">2</button><button data-action="append" data-value="3">3</button><button data-action="append" data-value="-">-</button>
+                    <button data-action="append" data-value="^">^</button><button data-action="append" data-value="0">0</button><button data-action="append" data-value=".">.</button><button class="plot-btn" data-action="plotGraph">PLOT</button><button data-action="append" data-value="+">+</button>
+                </div>
+
+                <div class="keys keys-construction">
+                    <button data-action="backspace">⌫</button>
+                    <button data-action="append" data-value="yrd">yrd</button>
+                    <button data-action="append" data-value=' 1/32"'>1/32</button>
+                    <button data-action="constTool" data-value="oc">O.C</button>
+                    <button data-action="append" data-value="(">(</button>
+                    <button data-action="append" data-value=")">)</button>
+                    <button data-action="clearAll">AC</button>
+                    <button data-action="append" data-value="÷">÷</button>
+
+                    <button data-action="constTool" data-value="cuyd">cuYd</button>
+                    <button data-action="append" data-value="'">ft</button>
+                    <button data-action="append" data-value=' 1/16"'>1/16</button>
+                    <button data-action="append" data-value="π">pi</button>
+                    <button data-action="append" data-value="7">7</button>
+                    <button data-action="append" data-value="8">8</button>
+                    <button data-action="append" data-value="9">9</button>
+                    <button data-action="append" data-value="*">×</button>
+
+                    <button data-action="constTool" data-value="cum">cuM</button>
+                    <button data-action="append" data-value='"'>in</button>
+                    <button data-action="append" data-value=' 1/8"'>1/8</button>
+                    <button data-action="append" data-value="%">%</button>
+                    <button data-action="append" data-value="4">4</button>
+                    <button data-action="append" data-value="5">5</button>
+                    <button data-action="append" data-value="6">6</button>
+                    <button data-action="append" data-value="-">-</button>
+
+                    <button data-action="constTool" data-value="sqft">sqFt</button>
+                    <button data-action="append" data-value="m">m</button>
+                    <button data-action="append" data-value=' 1/4"'>1/4</button>
+                    <button data-action="append" data-value="/">/</button>
+                    <button data-action="append" data-value="1">1</button>
+                    <button data-action="append" data-value="2">2</button>
+                    <button data-action="append" data-value="3">3</button>
+                    <button data-action="append" data-value="+">+</button>
+
+                    <button data-action="constTool" data-value="sqm">sqM</button>
+                    <button data-action="append" data-value="mm">mm</button>
+                    <button data-action="append" data-value=' 1/2"'>1/2</button>
+                    <button data-action="toggleSign">+/-</button>
+                    <button data-action="append" data-value="00">00</button>
+                    <button data-action="append" data-value="0">0</button>
+                    <button data-action="append" data-value=".">.</button>
+                    <button data-action="calculate">=</button>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="side-panel history-panel" id="historyDrawer">
+            <div class="panel-header">
+                <div class="panel-close-box" data-action="toggleHistory">&lt;</div>
+                <div class="panel-title">History</div>
+                <div style="width: 14px;"></div>
+            </div>
+            <div class="history-contents">
+                <div class="history-list-wrapper">
+                    <div class="history-list" id="historyList"></div>
+                </div>
+            </div>
+            <div class="panel-footer">
+                <button class="hist-footer-btn" data-action="restoreHistory">Restore</button>
+                <button class="hist-footer-btn" data-action="deleteSelectedHistory">Clear</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="web-footer web-only">
+        <a href="./S6_Calc.dmg" download>Download macOS App (.dmg)</a>
+        <span>·</span>
+        <a href="https://github.com/oshata/s6calc_app" target="_blank" rel="noopener noreferrer">Open Source (MIT)</a>
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
 </body>
 </html>
