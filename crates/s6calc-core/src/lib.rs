@@ -37,12 +37,12 @@ impl CalcMode {
 
     pub fn preferred_window_size(self) -> (f32, f32) {
         match self {
-            CalcMode::Basic => (300.0, 460.0),
-            CalcMode::Scientific => (640.0, 480.0),
-            CalcMode::Programmer => (520.0, 560.0),
-            CalcMode::Graphing => (380.0, 640.0),
-            CalcMode::Convert => (310.0, 540.0),
-            CalcMode::Construction => (640.0, 480.0),
+            CalcMode::Basic => (260.0, 396.0),
+            CalcMode::Scientific => (620.0, 412.0),
+            CalcMode::Programmer => (500.0, 520.0),
+            CalcMode::Graphing => (340.0, 640.0),
+            CalcMode::Convert => (272.0, 506.0),
+            CalcMode::Construction => (620.0, 396.0),
         }
     }
 }
