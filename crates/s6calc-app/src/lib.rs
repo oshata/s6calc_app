@@ -125,7 +125,10 @@ impl Default for S6CalcApp {
 
 impl S6CalcApp {
     pub fn new(_cc: &eframe::CreationContext<'_>) -> Self {
+        #[cfg(not(target_os = "ios"))]
         let mut app = Self::default();
+        #[cfg(target_os = "ios")]
+        let app = Self::default();
         #[cfg(not(target_os = "ios"))]
         if let Some(runner) = SnapshotRunner::from_env() {
             app.snapshot = Some(runner);
@@ -561,13 +564,37 @@ impl S6CalcApp {
             egui::Stroke::new(BORDER_W, if enabled { BLACK } else { AXIS_GRAY }),
             egui::StrokeKind::Inside,
         );
-        painter.text(
-            draw_rect.center(),
-            egui::Align2::CENTER_CENTER,
-            label,
-            egui::FontId::monospace(font_size),
-            fg,
-        );
+        if label == "⌫" {
+            // Vector backspace icon (works identically without font glyph fallback on iOS/Linux/macOS)
+            let c = draw_rect.center();
+            let s = (font_size * 0.45).clamp(4.5, 7.0);
+            let pts = vec![
+                egui::pos2(c.x - s * 1.3, c.y),
+                egui::pos2(c.x - s * 0.5, c.y - s * 0.85),
+                egui::pos2(c.x + s * 1.2, c.y - s * 0.85),
+                egui::pos2(c.x + s * 1.2, c.y + s * 0.85),
+                egui::pos2(c.x - s * 0.5, c.y + s * 0.85),
+            ];
+            painter.add(egui::Shape::closed_line(pts, egui::Stroke::new(1.5, fg)));
+            let x_off = s * 0.35;
+            let xs = s * 0.38;
+            painter.line_segment(
+                [egui::pos2(c.x + x_off - xs, c.y - xs), egui::pos2(c.x + x_off + xs, c.y + xs)],
+                egui::Stroke::new(1.5, fg),
+            );
+            painter.line_segment(
+                [egui::pos2(c.x + x_off + xs, c.y - xs), egui::pos2(c.x + x_off - xs, c.y + xs)],
+                egui::Stroke::new(1.5, fg),
+            );
+        } else {
+            painter.text(
+                draw_rect.center(),
+                egui::Align2::CENTER_CENTER,
+                label,
+                egui::FontId::monospace(font_size),
+                fg,
+            );
+        }
 
         enabled && resp.clicked()
     }
@@ -1047,11 +1074,11 @@ impl S6CalcApp {
                 ("mr", "mr"), ("⌫", "bs"), ("AC", "ac"), ("%", "%"), ("÷", "/"),
             ],
             [
-                ("2nd", "2nd"), ("x²", "sq"), ("x³", "cu"), ("xʸ", "^"), ("e^x", "exp"),
+                ("2nd", "2nd"), ("x²", "sq"), ("x³", "cu"), ("x^y", "^"), ("e^x", "exp"),
                 ("10^x", "pow10"), ("7", "7"), ("8", "8"), ("9", "9"), ("×", "*"),
             ],
             [
-                ("1/x", "inv"), ("√x", "sqrt"), ("∛x", "cbrt"), ("ʸ√x", "^(1/"), ("ln", "ln"),
+                ("1/x", "inv"), ("√x", "sqrt"), ("∛x", "cbrt"), ("y√x", "^(1/"), ("ln", "ln"),
                 ("log₁₀", "log10"), ("4", "4"), ("5", "5"), ("6", "6"), ("-", "-"),
             ],
             [
@@ -1064,18 +1091,22 @@ impl S6CalcApp {
                 ("Rand", "rand"), ("+/-", "sign"), ("0", "0"), (".", "."), ("=", "eq"),
             ],
         ];
-        let gap = 8.0;
+        let avail_w = ui.available_width();
+        let compact = avail_w < 440.0;
+        let gap = if compact { 4.0 } else { 8.0 };
         let cols = 10.0;
-        let w = ((ui.available_width() - gap * (cols - 1.0) - BTN_SHADOW) / cols)
+        let font_sz = if compact { 9.5 } else { 12.0 };
+        let btn_h = if compact { 40.0 } else { 44.0 };
+        let w = ((avail_w - gap * (cols - 1.0) - BTN_SHADOW) / cols)
             .floor()
-            .max(32.0);
+            .max(24.0);
         for row in rows {
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = gap;
                 for (lbl, act) in row {
                     let active = (act == "2nd" && self.math.second_mode)
                         || (act == "rad" && !self.math.use_radians);
-                    if self.retro_button(ui, lbl, egui::vec2(w, 44.0), 12.0, active, true, WHITE) {
+                    if self.retro_button(ui, lbl, egui::vec2(w, btn_h), font_sz, active, true, WHITE) {
                         self.exec_key(act);
                     }
                 }
@@ -1187,16 +1218,19 @@ impl S6CalcApp {
             [("NEG", "p_neg", true), ("RoL", "p_rol", true), ("RoR", "p_ror", true), ("1", "1", true), ("2", "2", true), ("3", "3", true), ("+", "+", true)],
             [("mod", "%", true), ("flip8", "p_f8", true), ("flip16", "p_f16", true), ("FF", "FF", self.prog.base == 16), ("0", "0", true), ("00", "00", true), ("=", "eq", true)],
         ];
-        let gap = 8.0;
+        let avail_w = ui.available_width();
+        let compact = avail_w < 440.0;
+        let gap = if compact { 4.0 } else { 8.0 };
         let cols = 7.0;
-        let w = ((ui.available_width() - gap * (cols - 1.0) - BTN_SHADOW) / cols)
+        let font_sz = if compact { 10.0 } else { 12.0 };
+        let w = ((avail_w - gap * (cols - 1.0) - BTN_SHADOW) / cols)
             .floor()
-            .max(36.0);
+            .max(30.0);
         for row in rows {
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = gap;
                 for (lbl, act, en) in row {
-                    if self.retro_button(ui, lbl, egui::vec2(w, 40.0), 12.0, false, en, WHITE) {
+                    if self.retro_button(ui, lbl, egui::vec2(w, 40.0), font_sz, false, en, WHITE) {
                         self.exec_key(act);
                     }
                 }
@@ -1452,17 +1486,20 @@ impl S6CalcApp {
             [("sqFt", "c_sqft"), ("m", "m"), ("1/4", " 1/4\""), ("/", "/"), ("1", "1"), ("2", "2"), ("3", "3"), ("+", "+")],
             [("sqM", "c_sqm"), ("mm", "mm"), ("1/2", " 1/2\""), ("+/-", "sign"), ("00", "00"), ("0", "0"), (".", "."), ("=", "eq")],
         ];
-        let gap = 8.0;
+        let avail_w = ui.available_width();
+        let compact = avail_w < 440.0;
+        let gap = if compact { 4.0 } else { 8.0 };
         let cols = 8.0;
-        let w = ((ui.available_width() - gap * (cols - 1.0) - BTN_SHADOW) / cols)
+        let font_sz = if compact { 10.0 } else { 12.0 };
+        let w = ((avail_w - gap * (cols - 1.0) - BTN_SHADOW) / cols)
             .floor()
-            .max(34.0);
+            .max(28.0);
         for row in rows {
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = gap;
                 for (lbl, act) in row {
                     let tint = if act.starts_with("c_") { BTN_GRAY } else { WHITE };
-                    if self.retro_button(ui, lbl, egui::vec2(w, 44.0), 12.0, false, true, tint) {
+                    if self.retro_button(ui, lbl, egui::vec2(w, 44.0), font_sz, false, true, tint) {
                         self.exec_key(act);
                     }
                 }
@@ -1752,9 +1789,14 @@ impl S6CalcApp {
                 menu_rect = self.draw_title_bar(ui, calc_rect.width());
 
                 let bar_h = TITLE_BAR_H + BORDER_W;
+                let body_pad = if cfg!(target_os = "ios") && calc_rect.width() < 460.0 {
+                    10.0
+                } else {
+                    BODY_PAD
+                };
                 let body_inner_rect = egui::Rect::from_min_max(
-                    egui::pos2(calc_rect.left() + BORDER_W + BODY_PAD, calc_rect.top() + bar_h + BODY_PAD),
-                    egui::pos2(calc_rect.right() - BORDER_W - BODY_PAD, calc_rect.bottom() - BORDER_W - BODY_PAD),
+                    egui::pos2(calc_rect.left() + BORDER_W + body_pad, calc_rect.top() + bar_h + body_pad),
+                    egui::pos2(calc_rect.right() - BORDER_W - body_pad, calc_rect.bottom() - BORDER_W - body_pad),
                 );
                 ui.scope_builder(
                     egui::UiBuilder::new()
@@ -1825,20 +1867,37 @@ impl eframe::App for S6CalcApp {
                         Self::paint_tiled_dither(ui.painter(), ui.max_rect(), blue_tex);
                     }
                     let screen = ui.max_rect();
-                    let safe_w = (screen.width() - 16.0).max(240.0);
+                    let safe_top = screen.top() + 72.0;
+                    let safe_bottom = screen.bottom() - 36.0;
+                    let safe_h = (safe_bottom - safe_top).max(360.0);
+                    let safe_w = (screen.width() - 20.0).max(260.0);
                     let (pref_w, pref_h) = self.mode.preferred_window_size();
-                    let calc_w = pref_w.min(safe_w);
-                    let calc_h = pref_h.min((screen.height() - 80.0).max(360.0));
+                    let calc_w = match self.mode {
+                        CalcMode::Basic | CalcMode::Convert => safe_w.min(340.0),
+                        _ => pref_w.min(safe_w),
+                    };
+                    let calc_h = if self.show_history {
+                        pref_h.min((safe_h * 0.62).max(380.0))
+                    } else if self.mode == CalcMode::Scientific && calc_w < 440.0 {
+                        356.0
+                    } else {
+                        pref_h.min(safe_h)
+                    };
+                    let top_y = if self.show_history {
+                        safe_top
+                    } else {
+                        safe_top + ((safe_h - calc_h) * 0.45).max(0.0)
+                    };
                     let calc_rect = egui::Rect::from_min_size(
-                        egui::pos2(screen.center().x - calc_w * 0.5, screen.top() + 48.0),
+                        egui::pos2(screen.center().x - calc_w * 0.5 - CARD_SHADOW * 0.5, top_y),
                         egui::vec2(calc_w, calc_h),
                     );
                     calc_rect_drawn = calc_rect;
                     self.last_menu_rect = self.draw_calculator_card(ui, calc_rect);
                     if self.show_history {
-                        let hist_h = (screen.bottom() - calc_rect.bottom() - 36.0).max(200.0);
+                        let hist_h = (safe_bottom - calc_rect.bottom() - 14.0).max(160.0);
                         let hist_rect = egui::Rect::from_min_size(
-                            egui::pos2(calc_rect.left(), calc_rect.bottom() + 12.0),
+                            egui::pos2(calc_rect.left(), calc_rect.bottom() + 14.0),
                             egui::vec2(calc_w, hist_h),
                         );
                         self.draw_history_card(ui, hist_rect);
@@ -1887,9 +1946,30 @@ pub fn run_native_app() -> eframe::Result<()> {
 #[cfg(target_os = "ios")]
 #[no_mangle]
 pub extern "C" fn s6calc_run_ios() {
+    let mut wgpu_setup = eframe::egui_wgpu::WgpuSetupCreateNew::without_display_handle();
+    wgpu_setup.device_descriptor = std::sync::Arc::new(|adapter| {
+        let mut limits = eframe::wgpu::Limits::downlevel_defaults()
+            .using_resolution(adapter.limits())
+            .using_alignment(adapter.limits());
+        limits.max_inter_stage_shader_variables = limits
+            .max_inter_stage_shader_variables
+            .min(adapter.limits().max_inter_stage_shader_variables);
+        eframe::wgpu::DeviceDescriptor {
+            label: Some("s6calc ios wgpu device"),
+            required_limits: limits,
+            ..Default::default()
+        }
+    });
+    let options = eframe::NativeOptions {
+        wgpu_options: eframe::WgpuConfiguration {
+            wgpu_setup: eframe::egui_wgpu::WgpuSetup::CreateNew(wgpu_setup),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
     let _ = eframe::run_native(
         "S6 Calc",
-        eframe::NativeOptions::default(),
+        options,
         Box::new(|cc| Ok(Box::new(S6CalcApp::new(cc)))),
     );
 }

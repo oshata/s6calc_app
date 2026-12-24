@@ -13,19 +13,20 @@ export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Develope
 if [ "$MODE" = "sim" ]; then
   TARGET="aarch64-apple-ios-sim"
   SDK="iphonesimulator"
+  MIN_VER_FLAG="-mios-simulator-version-min=16.0"
 else
   TARGET="aarch64-apple-ios"
   SDK="iphoneos"
+  MIN_VER_FLAG="-miphoneos-version-min=16.0"
 fi
 
 echo "Building s6calc-app staticlib for $TARGET ($SDK)..."
-RUSTC_CMD="rustc"
-CARGO_CMD="cargo"
 if command -v rustup >/dev/null 2>&1; then
-  TOOLCHAIN="stable"
+  TOOLCHAIN="${RUST_TOOLCHAIN:-stable}"
   echo "Using rustup toolchain: $TOOLCHAIN"
-  rustup target add "$TARGET"
-  cargo +"$TOOLCHAIN" build --release --manifest-path "$ROOT/Cargo.toml" -p s6calc-app --lib --target "$TARGET"
+  rustup target add --toolchain "$TOOLCHAIN" "$TARGET"
+  RUSTC_BIN="$(rustup which --toolchain "$TOOLCHAIN" rustc)"
+  RUSTC="$RUSTC_BIN" rustup run "$TOOLCHAIN" cargo build --release --manifest-path "$ROOT/Cargo.toml" -p s6calc-app --lib --target "$TARGET"
   STATIC_LIB="$ROOT/target/$TARGET/release/libs6calc_app.a"
 else
   cargo build --release --manifest-path "$ROOT/Cargo.toml" -p s6calc-app --lib --target "$TARGET"
@@ -43,7 +44,7 @@ echo "Linking $OUT_APP/S6Calc..."
 "$CLANG" \
   -isysroot "$SDK_PATH" \
   -arch arm64 \
-  -miphoneos-version-min=16.0 \
+  "$MIN_VER_FLAG" \
   "$ROOT/ios/main.c" \
   "$STATIC_LIB" \
   -o "$OUT_APP/S6Calc" \
