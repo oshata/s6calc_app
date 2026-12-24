@@ -12,8 +12,6 @@ on:
       - linux/**
       - scripts/**
       - .github/workflows/release-native.yml
-  tags:
-    - "v*"
   workflow_dispatch:
 
 permissions:
